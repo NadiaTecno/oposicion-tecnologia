@@ -555,7 +555,7 @@ function drawValve(parent,type,x,y,o){
 
 /* ===================== cilindros ===================== */
 function drawCylinder(parent,o){
- const x=o.x,y=o.y,Lc=o.L||220,H=o.H||40,type=o.type||'DE',lab=o.label||'1.0',ext=24;
+ const x=o.x,y=o.y,Lc=o.L||220,H=o.H||40,type=o.type||'DE',lab=o.label===undefined?'1.0':o.label,ext=24;
  const g=E('g',null,parent);
  const stroke=Lc-26;// recorrido del émbolo en px
  const rearCh=E('rect',{x:x+2,y:y+2,width:10,height:H-4,fill:COL.lblue,opacity:0},g);
@@ -660,11 +660,15 @@ function Wiring(svgEl){
 /* ===================== demo de cilindro ===================== */
 (function cyl(){const s=document.getElementById('cylDemo');let type='DE',target=0,c=null,pos=0;
  const txt=document.getElementById('cylTxt');
- function build(){s.innerHTML='';c=drawCylinder(s,{x:110,y:70,L:300,H:60,type,label:type==='DE'?'CDE':'CSE',letter:'a'});
-  // cotas
-  const gy=180;L(s,110,gy,410,gy,'#64748B',1);T(s,260,gy+16,'carrera L',{fs:12,c:'#64748B'});
-  T(s,85,100,'D',{fs:14,b:true,c:COL.blue});L(s,96,72,96,128,COL.blue,1.2);
-  T(s,520,96,type==='DE'?'d':'',{fs:14,b:true,c:COL.org});
+ function build(){s.innerHTML='';const X=70,Y=80,Lc=250,H=60;c=drawCylinder(s,{x:X,y:Y,L:Lc,H,type,label:'',letter:'a'});
+  T(s,X,30,type==='DE'?'Cilindro de doble efecto (CDE)':'Cilindro de simple efecto (CSE)',{fs:14,b:true,a:'start'});
+  const dim=(x1,y1,x2,y2,c)=>{L(s,x1,y1,x2,y2,c,1.2);arrowHead(s,x2,y2,x1,y1,c,7);arrowHead(s,x1,y1,x2,y2,c,7);};
+  // diámetro del émbolo D
+  L(s,X-22,Y,X-2,Y,COL.blue,0.8);L(s,X-22,Y+H,X-2,Y+H,COL.blue,0.8);dim(X-15,Y,X-15,Y+H,COL.blue);T(s,X-28,Y+H/2+5,'D',{fs:15,b:true,c:COL.blue,a:'end'});
+  // diámetro del vástago d
+  if(type==='DE'){const rx=X+Lc+14;L(s,rx,Y+H/2-4,rx+16,Y+H/2-24,COL.org,1);T(s,rx+19,Y+H/2-26,'d',{fs:15,b:true,c:COL.org,a:'start'});}
+  // carrera L
+  const stroke=Lc-26,cy=Y+H+42;L(s,X+5,Y+H+16,X+5,cy+5,'#64748B',0.8);L(s,X+5+stroke,Y+H+16,X+5+stroke,cy+5,'#64748B',0.8);dim(X+5,cy,X+5+stroke,cy,'#64748B');T(s,X+5+stroke/2,cy+17,'carrera L',{fs:12,c:'#64748B'});
   c.setPos(pos);
   txt.innerHTML=type==='DE'?
   `<h3>Cilindro de doble efecto</h3><p>Tiene dos tomas de aire. Al <b>avanzar</b>, el aire empuja toda la sección del émbolo; al <b>retroceder</b>, empuja la corona (émbolo menos vástago).</p><div class="f">S<sub>avance</sub> = <span class="fr"><span>π·D²</span><span>4</span></span></div><div class="f">S<sub>retroceso</sub> = <span class="fr"><span>π·(D² − d²)</span><span>4</span></span></div><p style="margin-top:10px">Trabaja en los dos sentidos; es el más usado.</p>`:
